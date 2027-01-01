@@ -151,6 +151,3 @@ pyinstaller --onefile --noconsole --name smartPC pc_bot.py
 > ```
 
 Бот приймає команди лише від користувача з `OWNER_ID`. Якщо `OWNER_ID=0`, бот нічого не виконує, доки ти не вкажеш свій ID.
-
----
-
