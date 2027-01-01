@@ -4,6 +4,8 @@ Telegram-бот для віддаленого керування комп'юте
 
 **Підтримувані ОС:** Windows (повна функціональність), Linux (частково, див. [обмеження](#-обмеження-на-linux)).
 
+**Вимоги:** Python 3.12 (рекомендовано) або 3.11.
+
 ---
 
 ## ✨ Можливості
@@ -41,7 +43,7 @@ OWNER_ID=ТВІЙ_TELEGRAM_ID
 - **`BOT_TOKEN`**: створи бота через [@BotFather](https://t.me/BotFather) командою `/newbot` і скопіюй отриманий токен.
 - **`OWNER_ID`**: якщо не знаєш свій Telegram ID, залиш `OWNER_ID=0`, запусти бота й напиши йому `/start`. Він відповість твоїм ID. Впиши його в `.env` і перезапусти програму.
 
-> 💡 Файл `.env` має лежати в **тій самій папці**, що й `smartPC.exe`. Бот читає його звідти.
+> 💡 Файл `.env` має лежати в **тій самій папці**, що й `smartPC.exe` (або `pc_bot.py` у разі запуску з коду).
 
 **3. Структура папки**
 
@@ -68,12 +70,25 @@ smartpc-bot/
 └── .env
 ```
 
-**2. Встановлення залежностей**
+**2. Створення віртуального середовища та встановлення залежностей**
+
+Windows (cmd):
+
+```cmd
+cd smartpc-bot
+python -m venv venv
+venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Linux:
 
 ```bash
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Linux
+cd smartpc-bot
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
@@ -85,9 +100,11 @@ python-dotenv>=1,<2
 pyautogui
 mss
 psutil
-opencv-python
+opencv-python-headless
 Pillow
 ```
+
+> 💡 Використовується `opencv-python-headless`, а не `opencv-python`. Бот використовує OpenCV лише для знімка з камери, GUI-частина не потрібна.
 
 **3. Налаштування `.env` і запуск**
 
@@ -101,12 +118,27 @@ python pc_bot.py
 
 ## 🔨 Збірка `.exe` самостійно (PyInstaller)
 
-```bash
-pip install pyinstaller
-pyinstaller --onefile --noconsole --name smartPC pc_bot.py
+Збирай з чистого venv, створеного на Python 3.12 (або 3.11). Не використовуй Python 3.15 і 3.10.0 для збірки.
+
+```cmd
+cd pc_bot
+deactivate
+rmdir /s /q venv
+"D:\Python\python.exe" -m venv venv
+venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install pyinstaller pyinstaller-hooks-contrib
+rmdir /s /q build
+rmdir /s /q dist
+del /q smartPC.spec
+rmdir /s /q __pycache__
+pyinstaller --onefile --noconsole --clean --name smartPC pc_bot.py
 ```
 
-Готовий файл з'явиться у папці `dist/smartPC.exe`.
+Замість `D:\Python\python.exe` підстав шлях до свого інтерпретатора Python 3.12. Перевірити версію можна командою `"шлях\python.exe" --version`.
+
+Готовий файл з'явиться у `dist\smartPC.exe`.
 
 ---
 
@@ -115,7 +147,7 @@ pyinstaller --onefile --noconsole --name smartPC pc_bot.py
 1. Натисни `Win + R`, введи `shell:startup` і натисни Enter.
 2. Створи **ярлик** на `smartPC.exe` і перемісти його в цю папку.
 
-> ⚠️ У папку автозавантаження переноси **ярлик**, а не сам `smartPC.exe`. Файли `smartPC.exe` і `.env` мають залишатися разом у своїй папці `SmartPC`.
+> ⚠️ У папку автозавантаження переноси **ярлик**, а не сам `smartPC.exe`. Файли `smartPC.exe` і `.env` мають залишатися разом у своїй папці.
 
 ---
 
@@ -123,9 +155,9 @@ pyinstaller --onefile --noconsole --name smartPC pc_bot.py
 
 - **`pyautogui` потребує графічної сесії (X11).** У Wayland клавіатурні команди (гучність, медіа, `Win + D`, `F11`, скрол, мова) можуть не працювати. Для надійної роботи використовуй сесію X11.
 - **Вимкнення, перезавантаження, таймер і сон** виконуються через `shutdown` та `systemctl`. Бот має запускатися з правами, які дозволяють ці команди, або налаштовано `sudo` без пароля для них.
-- **Керування вікнами, очищення кошика** доступні лише на Windows.
+- **Керування вікнами та очищення кошика** доступні лише на Windows.
 - **Блокування екрана** використовує `xdg-screensaver lock`. Потрібен встановлений `xdg-screensaver`.
-- **Швидкий запуск Steam** відкривається через `webbrowser` і працює, якщо Steam зареєстрував схему `steam://`.
+- **Steam** відкривається через `webbrowser` і працює, якщо Steam зареєстрував схему `steam://`.
 
 ---
 
@@ -135,10 +167,11 @@ pyinstaller --onefile --noconsole --name smartPC pc_bot.py
 |---|---|
 | Бот не відповідає / помилка `BOT_TOKEN` | Перевір, що файл називається саме `.env` (а не `.env.txt`) і лежить в одній папці з `smartPC.exe` або `pc_bot.py` |
 | «Доступ заборонено» | Звір `OWNER_ID` у `.env` зі своїм реальним Telegram ID |
+| `IndexError: tuple index out of range` під час збірки | Використовуй чистий venv на Python 3.12 або 3.11, див. розділ збірки |
 | Команда вимкнення або перезавантаження не спрацьовує на Linux | Запусти бота з правами `sudo` або налаштуй `sudo` без пароля для `shutdown` |
 | Скріншот або клавіатурні команди не працюють на Linux | Перевір, що використовується X11, а не Wayland |
 | Вебкамера недоступна | Перевір, що камера не зайнята іншою програмою |
-| Windows Defender або антивірус блокує `.exe` | Це типова реакція на файли, зібрані через PyInstaller. Додай папку `SmartPC` до винятків |
+| Windows Defender або антивірус блокує `.exe` | Це типова реакція на файли, зібрані через PyInstaller. Додай папку з `smartPC.exe` до винятків |
 
 ---
 
@@ -148,6 +181,17 @@ pyinstaller --onefile --noconsole --name smartPC pc_bot.py
 >
 > ```gitignore
 > .env
+> build/
+> dist/
+> venv/
+> __pycache__/
+> *.spec
 > ```
 
 Бот приймає команди лише від користувача з `OWNER_ID`. Якщо `OWNER_ID=0`, бот нічого не виконує, доки ти не вкажеш свій ID.
+
+---
+
+## 📄 Ліцензія
+
+Вкажи ліцензію тут, наприклад MIT, або видали цей розділ.
