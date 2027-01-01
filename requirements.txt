@@ -3,5 +3,5 @@ python-dotenv>=1,<2
 pyautogui
 mss
 psutil
-opencv-python
+opencv-python-headless
 Pillow
