@@ -154,6 +154,3 @@ pyinstaller --onefile --noconsole --name smartPC pc_bot.py
 
 ---
 
-## 📄 Ліцензія
-
-Вкажи ліцензію тут, наприклад MIT, або видали цей розділ.
