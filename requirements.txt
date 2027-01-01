@@ -1,2 +1,7 @@
 python-telegram-bot>=21,<23
 python-dotenv>=1,<2
+pyautogui
+mss
+psutil
+opencv-python
+Pillow
